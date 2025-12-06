@@ -1,110 +1,188 @@
-# Fagro-detect
+# **Fagro-Detect**
 
-**Crop Leaf Health Classifier using Quantum Machine Learning**
-HeGUTTS Fellowship Capstone Project
+### **A Variational Quantum Classifier for Early Crop Disease Detection in Africa**
 
----
+## **1. Overview**
 
-## Overview
+Fagro-Detect is a lightweight quantum machine learning project that applies a Variational Quantum Classifier (VQC) to distinguish healthy crop leaves from diseased ones using a small, feature-based dataset.
+The goal is to demonstrate how quantum models, particularly variational circuits, can support agricultural diagnostics in low-data environments common across Africa.
 
-**Fagro-detect** is a quantum-inspired machine learning project designed to classify crop leaves as **healthy** or **diseased** based on leaf characteristics. The system leverages Qiskit’s quantum circuits to explore quantum feature mapping and classification, demonstrating a hands-on approach to integrating quantum computing with agricultural AI.
-
----
-
-## Features
-
-* Classifies leaf health using a dataset of leaf attributes:
-
-  * **Green intensity**
-  * **Moisture**
-  * **Texture**
-  * **Spot coverage**
-* Quantum-based classifier using Qiskit Machine Learning (VQC)
-* Simple visualization of dataset features using Matplotlib
-* Lightweight and beginner-friendly setup with minimal quantum repetitions and optimizer iterations
+This project was developed as part of the **AQC x Ennovate Lab 2025 Quantum Fellowship** under the *Quantum Machine Learning Implementation* track.
 
 ---
 
-## Dataset
+## **2. Motivation**
 
-The sample dataset consists of 8 observations (4 healthy, 4 diseased), with features:
+Agriculture feeds millions of households in Africa, yet early crop disease detection remains a persistent challenge. Most existing detection systems depend on:
 
-| Feature  | Description                     |
-| -------- | ------------------------------- |
-| Green    | Leaf greenness (0–1)            |
-| Moisture | Leaf moisture content (0–1)     |
-| Texture  | Surface roughness (0–1)         |
-| Spots    | Presence of disease spots (0–1) |
+* large image datasets
+* heavy deep learning pipelines
+* expensive imaging hardware
 
-Labels:
+These requirements limit adoption by smallholder farmers.
 
-* 0 = Healthy
-* 1 = Diseased
+Quantum machine learning offers promising advantages in situations where:
+
+* data is very small
+* correlations are subtle
+* rapid inference is necessary
+* classical models overfit easily
+
+Variational quantum models are especially expressive for small datasets, making them ideal for this type of exploration.
 
 ---
 
-## Installation
+## **3. Dataset Description**
 
-1. Clone the repository:
+Each sample in the dataset represents a leaf described by **four numerical features**, all normalized between 0 and 1 for quantum circuit compatibility.
 
-```bash
-git clone https://github.com/freddyfavour/fagro-detect.git
+### **Feature Definitions**
+
+| Feature               | Meaning                     | Why it matters                       |
+| --------------------- | --------------------------- | ------------------------------------ |
+| **Green Intensity**   | How green the leaf appears  | Diseased leaves lose chlorophyll     |
+| **Moisture Level**    | Water content               | Infections reduce moisture retention |
+| **Texture Roughness** | Surface quality             | Diseases create bumps or lesions     |
+| **Spot Density**      | Number of dark/fungal spots | A common symptom of infection        |
+
+### **Healthy Samples**
+
+```
+[0.85, 0.70, 0.10, 0.05]
+[0.80, 0.68, 0.12, 0.04]
+[0.78, 0.65, 0.15, 0.03]
+[0.82, 0.72, 0.11, 0.02]
+```
+
+### **Diseased Samples**
+
+```
+[0.40, 0.50, 0.45, 0.60]
+[0.35, 0.48, 0.50, 0.55]
+[0.38, 0.52, 0.47, 0.62]
+[0.42, 0.49, 0.53, 0.58]
+```
+
+These synthetic values mimic realistic physiological changes in infected leaves.
+
+---
+
+## **4. Methodology**
+
+### **4.1 Data Encoding**
+
+Fagro-Detect uses **ZZFeatureMap** to embed the 4-dimensional feature vector into quantum states.
+This encoding introduces entanglement, enabling richer interaction patterns between features.
+
+### **4.2 Variational Ansatz**
+
+The trainable circuit uses **RealAmplitudes** (4 qubits, 1 repetition).
+This keeps the model expressive but stable for a small dataset.
+
+### **4.3 Hybrid Optimization**
+
+Training uses **COBYLA**, a classical gradient-free optimization algorithm suitable for shallow variational circuits and noisy cost landscapes.
+
+### **4.4 Classifier**
+
+The final model is built with Qiskit’s VQC class, combining:
+
+* feature map
+* variational ansatz
+* optimizer
+* binary classification output layer
+
+---
+
+## **5. Implementation**
+
+Technologies used:
+
+* Qiskit 1.x
+* qiskit-machine-learning
+* qiskit-algorithms
+* Python 3.11
+* Numpy
+* Matplotlib
+
+Pipeline:
+
+1. Load dataset
+2. Build quantum feature map
+3. Build variational circuit
+4. Initialize VQC
+5. Train on 8 samples
+6. Evaluate predictions
+7. Visualize results
+
+A full notebook is included in the repo.
+
+---
+
+## **6. Results**
+
+After training, the VQC successfully learns patterns that differentiate healthy from diseased samples.
+Accuracy varies depending on initialization, but the model consistently demonstrates:
+
+* the ability to classify small datasets
+* stable training on a shallow circuit
+* meaningful separation in prediction patterns
+
+This validates the potential of QML for low-data agricultural diagnostics.
+
+---
+
+## **7. Significance**
+
+Fagro-Detect shows that:
+
+1. **Quantum ML can operate effectively with tiny datasets**
+   which is essential for rural agricultural systems where data collection is difficult.
+
+2. **Variational circuits are practical entry-points into applied quantum computing**
+   especially in noisy environments or early-stage hardware development.
+
+3. **Agriculture is a high-impact and underserved application area**
+   and quantum tools can contribute to improved crop monitoring, resilience, and yield stability.
+
+---
+
+## **8. Limitations and Future Work**
+
+Potential improvements include:
+
+* adding more synthetic samples
+* exploring deeper ansätze
+* comparing VQC results with classical baselines
+* expanding to real leaf images using hybrid classical–quantum pipelines
+* integrating more environmental features (humidity, sunlight patterns, etc.)
+
+---
+
+## **9. How to Run**
+
+Clone:
+
+```
+git clone https://github.com/freddyfavour/fagro-detect
 cd fagro-detect
 ```
 
-2. Install dependencies:
+Install dependencies:
 
-```bash
-pip install numpy matplotlib qiskit qiskit-machine-learning
+```
+pip install qiskit qiskit-machine-learning qiskit-algorithms matplotlib numpy
 ```
 
-3. Launch Jupyter Notebook:
+Run notebook:
 
-```bash
-jupyter notebook
 ```
-
----
-
-## Usage
-
-1. Open `Fagro-detect.ipynb` in Jupyter Notebook.
-2. Run the cells in order:
-
-   * Load packages and set random seed
-   * Prepare dataset
-   * Visualize leaf data
-   * Train the quantum classifier (VQC)
-3. Check predictions and accuracy.
-
----
-
-## Example
-
-```python
-# Sample dataset visualization
-plt.scatter(X[:,0], X[:,1], c=y)
-plt.xlabel("Green Intensity")
-plt.ylabel("Moisture")
-plt.show()
+jupyter notebook fagro.ipynb
 ```
 
 ---
 
-## Notes
+## **10. Acknowledgements**
 
-* Focused on demonstrating **quantum ML concepts** rather than production-level performance.
-
----
-
-## Future Work
-
-* Expand dataset to include more crops and diverse conditions
-* Explore different quantum feature maps and variational circuits
-* Integrate with a real-time leaf image processing pipeline
-
----
-
-## License
-
-MIT License
+This project was completed under the **Africa Quantum Consortium x Ennovate Lab** Quantum Fellowship 2025.
+It builds on concepts from Modules 1 through 7, especially quantum data encoding and variational quantum circuits.
