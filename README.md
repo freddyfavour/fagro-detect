@@ -1,104 +1,117 @@
-# FagroDetect: Tomato Leaf Disease Classifier (Healthy vs Diseased)
+# FagroDetect: Quantum-Enhanced Tomato Leaf Disease Detection
 
-A simple, lightweight machine learning project that classifies tomato leaf images as **Healthy** or **Diseased** (any of the 9 common tomato diseases) using hand-crafted image features and a Quantum Variational Classifier (VQC) from Qiskit.
+**FagroDetect** is an academic research prototype that investigates the application of quantum machine learning to the classification of tomato leaf diseases. The system performs binary classification (Healthy vs. Diseased) using hand-crafted image features derived from established plant pathology indicators and a Variational Quantum Classifier (VQC) implemented with Qiskit.
 
-This is an educational/proof-of-concept project exploring quantum machine learning on a real-world agricultural problem.
+This project serves as an educational and exploratory study into the feasibility of quantum-enhanced classifiers for agricultural image analysis.
 
-## 🌿 Problem
-Early detection of tomato leaf diseases (bacterial spot, early/late blight, leaf mold, etc.) is crucial for farmers. This project uses classical image processing to extract meaningful features and trains a small quantum classifier to distinguish healthy leaves from diseased ones.
+## Abstract
 
-## 📊 Dataset
-The project uses the publicly available **[New Plant Diseases Dataset (Augmented)](https://www.kaggle.com/datasets/vipoooool/new-plant-diseases-dataset)** from Kaggle.
+Early and accurate detection of foliar diseases in tomato crops (Solanum lycopersicum) is essential for effective disease management and yield preservation. This work presents a lightweight pipeline combining classical computer vision techniques for feature extraction with a small-scale quantum variational classifier. Hand-crafted features are selected based on known visual symptoms of common tomato pathogens, including chlorophyll degradation, lesion formation, and textural anomalies. Performance is evaluated against a classical Support Vector Machine baseline.
 
-- `train/` folder: Augmented training images
-- `valid/` folder: Original validation images
+## Dataset
+
+The model is trained and validated on the publicly available **New Plant Diseases Dataset (Augmented version)** hosted on Kaggle:
+
+- Reference: https://www.kaggle.com/datasets/vipoooool/new-plant-diseases-dataset
+- Structure:
+  - `train/`: Augmented training images
+  - `valid/`: Original, non-augmented validation images
 - Classes:
-  - `Tomato___healthy`
-  - 9 diseased classes (Bacterial spot, Early blight, Late blight, Leaf Mold, Septoria leaf spot, Spider mites, Target Spot, Yellow Leaf Curl Virus, Mosaic virus)
+  - Healthy: `Tomato___healthy`
+  - Diseased (9 classes): Bacterial spot, Early blight, Late blight, Leaf Mold, Septoria leaf spot, Two-spotted spider mite, Target Spot, Tomato Yellow Leaf Curl Virus, Tomato mosaic virus
 
-## 🛠️ Features (Hand-crafted – no deep learning)
-6–8 carefully chosen features based on plant pathology research:
-- Green channel mean
-- Red channel mean
-- Excess Green Index (ExG)
-- Red/Green ratio
-- HSV saturation (masked on leaf area)
-- Texture standard deviation
-- Laplacian spots (edge sharpness)
-- Sobel edge contrast
+## Methodology
 
-These features capture:
-- Chlorophyll loss (yellowing/browning)
-- Lesion/spot formation
-- Texture irregularities
-- Moisture/discoloration changes
+### Feature Engineering
 
-## ⚛️ Model
-- **Quantum Classifier**: Variational Quantum Classifier (VQC) using Qiskit Machine Learning
-  - Feature map: `ZZFeatureMap` (reps=1–3)
-  - Ansatz: `RealAmplitudes` (reps=1)
-  - Optimizer: COBYLA
-- **Classical Baseline**: SVM (for comparison)
+Eight discriminative features are extracted from each RGB leaf image, grounded in plant pathology and remote sensing literature:
 
-## 📈 Current Results (as of Jan 2026)
-| Configuration                  | Training Images | Training Acc | Validation Acc (balanced) |
-|-------------------------------|-----------------|--------------|---------------------------|
-| 270 images, 6 features, VQC   | 135 + 135       | ~75–85%      | ~78–88%                   |
-| Classical SVM (same features) | 135 + 135       | ~82–90%      | ~85–92%                   |
+- Mean green channel intensity
+- Mean red channel intensity
+- Excess Green Index (ExG = 2G − R − B)
+- Red-to-Green ratio
+- HSV saturation (masked to leaf regions via ExG thresholding)
+- Texture standard deviation (grayscale)
+- Laplacian-based spot detection (mean absolute second derivative)
+- Sobel edge magnitude (mean gradient strength)
 
-> Goal: Reach 90%+ with more data and tuning.
+These features effectively capture:
+- Chlorophyll loss and discoloration
+- Necrotic lesion boundaries
+- Surface texture irregularities
+- Moisture-related saturation changes
 
-## 🚀 How to Run
+### Classification Models
 
-### Prerequisites
-- Python 3.9+
+1. **Quantum Model**  
+   - Variational Quantum Classifier (VQC) from Qiskit Machine Learning
+   - Feature map: `ZZFeatureMap` (repetitions: 1–3)
+   - Ansatz: `RealAmplitudes` (repetitions: 1)
+   - Optimizer: COBYLA
+   - Qubit count: equal to feature dimension (6–8)
+
+2. **Classical Baseline**  
+   - Support Vector Machine with RBF kernel (scikit-learn)
+
+## Experimental Results (January 2026)
+
+| Configuration                          | Training Samples | Training Accuracy | Balanced Validation Accuracy |
+|----------------------------------------|------------------|-------------------|------------------------------|
+| VQC (6 features, 270 samples)          | 135 healthy + 135 diseased | 75–85%            | 78–88%                       |
+| SVM (same features, 270 samples)       | 135 healthy + 135 diseased | 82–90%            | 85–92%                       |
+
+Target: Achieve ≥90% balanced validation accuracy through increased sample size and hyperparameter refinement.
+
+## Usage Instructions
+
+### Requirements
+- Python ≥ 3.9
 - Jupyter Notebook or Google Colab
 
-### Installation
+### Environment Setup
 ```bash
-pip install numpy matplotlib scipy qiskit qiskit-machine-learning qiskit-algorithms scikit-learn
+pip install numpy matplotlib scipy \
+            qiskit qiskit-machine-learning qiskit-algorithms \
+            scikit-learn
 ```
 
-### Dataset Setup
-1. Download the dataset from [Kaggle](https://www.kaggle.com/datasets/vipoooool/new-plant-diseases-dataset)
-2. Extract to project folder:
+### Dataset Preparation
+1. Download the dataset from the Kaggle link above.
+2. Extract to the project root maintaining the nested folder structure:
    ```
    New Plant Diseases Dataset(Augmented)/
    └── New Plant Diseases Dataset(Augmented)/
        ├── train/
        └── valid/
    ```
-3. Or mount in Google Drive and adjust paths in notebook.
+3. Alternatively, mount Google Drive and adjust paths accordingly.
 
-### Run the Notebook
-Open `Model0.2.0.ipynb` (or latest) and run all cells.
+### Execution
+Launch `Model0.2.0.ipynb` (or the latest version) and execute all cells sequentially.
 
-Recommended settings for low-resource devices:
-- Training images: 100–200 total
-- `zz_feature_map(reps=1)`
-- `real_amplitudes(reps=1)`
-- `maxiter=100`
+For resource-constrained devices (e.g., 4 GB RAM systems):
+- Limit training samples to 100–200
+- Use `ZZFeatureMap(reps=1)`
+- Set `maxiter ≤ 50`
 
-## 📝 Notes
-- This is a **learning project** exploring quantum ML on agriculture.
-- On limited hardware (4GB RAM), use reduced settings or classical SVM.
-- For production-level accuracy (95%+), use transfer learning with CNNs (e.g., ResNet, EfficientNet).
+## Discussion & Limitations
+- The current prototype demonstrates proof-of-concept performance on modest hardware.
+- Quantum advantage remains limited by small dataset size and simulator noise.
+- Classical baselines consistently outperform the quantum model under identical conditions, highlighting the need for larger feature spaces or hybrid approaches.
 
-## 🔮 Future Improvements
-- Increase dataset size (1000+ per class)
-- Add data augmentation
-- Use CNN-extracted features with quantum classifier
-- Multi-class classification (identify specific disease)
-- Deploy as web/mobile app for farmers
+## Future Work
+- Scale training to ≥1,000 samples per class
+- Incorporate data augmentation pipelines
+- Explore CNN-derived feature embeddings with quantum classification
+- Extend to multi-class disease identification
+- Develop a deployable mobile/web application for field use
 
-## 📄 License
-MIT License – feel free to use, modify, and share.
+## License
+MIT License — free to use, modify, and distribute.
 
-## 👤 Author
-Favour Alfred – Passionate about AI for Agriculture 🌱
+## Author
+Favour Alfred  
+Research Interest: Artificial Intelligence Applications in Agriculture and Sustainable Food Systems
 
 ---
-**FagroDetect** – Detecting plant diseases, one leaf at a time.
-
-Let me know if you want to add badges (e.g., Python version, license), screenshots, or make it more professional! 🚀
-```
+**FagroDetect** — Advancing precision agriculture through quantum-inspired machine learning.
